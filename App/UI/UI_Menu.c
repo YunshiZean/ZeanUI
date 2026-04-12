@@ -166,11 +166,12 @@ void UI_DrawMenu(uint8_t x, uint8_t y, uint8_t window_startx, uint8_t window_sta
         if (i == menu->cursor) {
             // --- 确保选中项在屏幕可视区域内 ---
             // 如果选中项底部超出窗口底部，且窗口高度足够容纳该项，则触发滚动
-            if ((current_y + current_textbox->text_box->font->size.height) > window_endy &&
-                (window_endy - window_starty) > current_textbox->text_box->font->size.height) {
-                // 增加起始索引，实现向上滚动效果
-                ((UI_Menu_Type *)(menu))->start_index += 1;
-                goto FUNCTION_START; // 重新从头开始绘制以应用新的起始索引
+            if (window_endy - current_y < offset && window_endy-window_starty > current_textbox->text_box->font->size.height) {
+                if (i < length) {
+                    // 增加起始索引，实现向上滚动效果
+                    ((UI_Menu_Type *)(menu))->start_index += 1;
+                    goto FUNCTION_START; // 重新从头开始绘制以应用新的起始索引
+                }
             }
 
             // 绘制选中状态：反色显示，使用大字体
