@@ -17,7 +17,10 @@
 #include "usart.h"
 
 /* 调试打印缓冲区大小 */
-#define DEBUG_PRINTF_BUFFER_SIZE 30
+#define DEBUG_PRINTF_BUFFER_SIZE 50
+/* UART1 发送数据缓冲区 */
+static char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE] = {0};
+
 /**
  * @brief 调试模块初始化函数
  * @details 配置 UART1 使用 DMA 空闲中断接收不定长数据，并关闭 DMA 传输过半中断。
