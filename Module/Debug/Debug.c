@@ -18,7 +18,7 @@
 #include "usart.h"
 
 /* 调试打印缓冲区大小 */
-#define DEBUG_PRINTF_BUFFER_SIZE 30
+#define DEBUG_PRINTF_BUFFER_SIZE 50
 /* UART1 发送数据缓冲区 */
 static char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE] = {0};
 
