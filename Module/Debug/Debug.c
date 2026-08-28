@@ -17,7 +17,7 @@
 #include "usart.h"
 
 /* 调试打印缓冲区大小 */
-#define DEBUG_PRINTF_BUFFER_SIZE 50
+#define DEBUG_PRINTF_BUFFER_SIZE UART1_TX_ITEM_SIZE
 /* UART1 发送数据缓冲区 */
 static char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE] = {0};
 
@@ -45,7 +45,7 @@ void Debug_Init(void) {
 HAL_StatusTypeDef Debug_Printf(const char *format, ...) {
     // 只有当 DEBUG 宏定义为 1 时才执行
 #if defined(DEBUG) && DEBUG == 1
-    char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE];
+    //char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE];  //这里原本会重新声明一个，我感觉频繁声明会耗时间，就注释了
     va_list args;
     // 初始化可变参数列表
     va_start(args, format);
