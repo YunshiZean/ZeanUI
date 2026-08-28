@@ -9,7 +9,6 @@
  *               实现了通过 DMA 空闲中断接收不定长数据，以及通过 DMA 发送格式化日志的功能。
  */
 #include "Debug.h"
-#include "Public.h"
 #include "uart_config.h"
 
 #include <stdio.h>
@@ -19,16 +18,13 @@
 
 /* 调试打印缓冲区大小 */
 #define DEBUG_PRINTF_BUFFER_SIZE 30
-/* UART1 发送数据缓冲区 */
-static char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE] = {0};
-
 /**
  * @brief 调试模块初始化函数
  * @details 配置 UART1 使用 DMA 空闲中断接收不定长数据，并关闭 DMA 传输过半中断。
- *          只保留接收完成中断以提高效率，同时初始化发送标志位。
+ *          只保留接收完成中断以提高效率，同时初始化发送队列。
  */
 void Debug_Init(void) {
-    uart1_tx_flag = true;
+    UART1_TxInit();
     // 使用 Ex 函数启动 DMA 空闲中断接收，支持不定长数据
     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, (uint8_t *)uart1_rx_data, sizeof(uart1_rx_data));
     // 关闭 DMA 传输过半中断 (HAL 库默认开启，此处仅关注接收完成或空闲中断)
@@ -39,17 +35,14 @@ void Debug_Init(void) {
  * @brief 通过 UART1 发送格式化字符串 (printf 风格)
  * @param format 格式化字符串，支持标准 printf 格式说明符
  * @param ...    可变参数列表，与 format 中的格式说明符对应
- * @details 仅在 DEBUG 宏定义为 1 时生效。
- *          使用 vsnprintf 将格式化内容写入静态缓冲区，然后通过 DMA 异步发送。
- *          发送前会阻塞等待上一次发送完成，缓冲区大小限制为 DEBUG_PRINTF_BUFFER_SIZE 字节。
+ * @return HAL_OK: 数据已写入发送队列；HAL_BUSY: 队列已满；HAL_ERROR: 格式化失败或内容过长。
+ * @details 仅在 DEBUG 宏定义为 1 时格式化并提交数据。
+ *          UART 模块复制数据到内部队列，并在发送完成回调中自动启动下一条发送。
  */
-void Debug_Printf(const char *format, ...) {
+HAL_StatusTypeDef Debug_Printf(const char *format, ...) {
     // 只有当 DEBUG 宏定义为 1 时才执行
 #if defined(DEBUG) && DEBUG == 1
-    // 如果串口正在发送数据，则等待发送完成，避免数据冲突
-    while (!uart1_tx_flag) {
-    }
-
+    char uart1_tx_data[DEBUG_PRINTF_BUFFER_SIZE];
     va_list args;
     // 初始化可变参数列表
     va_start(args, format);
@@ -60,9 +53,12 @@ void Debug_Printf(const char *format, ...) {
 
     // 如果长度有效且未超出缓冲区大小，则通过 DMA 发送数据
     if (len > 0 && len < DEBUG_PRINTF_BUFFER_SIZE) {
-        HAL_UART_Transmit_DMA(&huart1, (uint8_t *)uart1_tx_data, len);
-        uart1_tx_flag = false; // 标记正在发送，等待 DMA 发送完成回调中重置为 true
+        return UART1_Send((const uint8_t *)uart1_tx_data, (uint16_t)len);
     }
+    return HAL_ERROR;
+#else
+    (void)format;
+    return HAL_OK;
 #endif
 }
 
