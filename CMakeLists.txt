@@ -58,9 +58,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
         Device/ssd1306_device/ssd1306.c
         Device/UART/uart_config.c
         Module/Debug/Debug.c
-        Module/Delay/Delay.c
         Module/OLED/OLED.c
         Module/Timer/Timer.c
+        Public/Delay/Delay.c
 )
 
 # Add include paths
@@ -72,9 +72,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
         Device/ssd1306_device
         Device/UART
         Module/Debug
-        Module/Delay
         Module/OLED
         Module/Timer
+        Public/Delay
         Public
 )
 
