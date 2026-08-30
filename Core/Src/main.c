@@ -18,6 +18,8 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "Font.h"
+#include "UI_Text_Box.h"
 #include "dma.h"
 #include "spi.h"
 #include "tim.h"
@@ -30,6 +32,8 @@
 #include "Debug.h"
 #include "Delay.h"
 #include "UI.h"
+#include <stdbool.h>
+#include <stdint.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -109,6 +113,9 @@ int main(void)
   while (1)
   {
     UI_Task();
+    // const uint8_t* str = "haghah";
+    // UI_DrawString(0, 0, 0, 0, 128, 64, str, &Font_6x8, false);
+    // UI_Update();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
