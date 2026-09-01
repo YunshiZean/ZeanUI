@@ -536,6 +536,14 @@ void UI_DrawPixel(...) {
 - STMicroelectronics —— STM32CubeMX、HAL 库、CMSIS
 - [B 站 UP 主 Keysking](https://space.bilibili.com/6100925) —— 教学内容给了本项目很多启发
 
+## 十五、预计后续版本更新内容
+
+- 仓库整理
+    - 新增VSCode、CLion、Keil5三大平台示例工程，开箱即用。
+- 功能更新
+    - 新增简易动画，平衡性能与美观。用户可以配置选择是否开启动画。 
+
+
 ---
 
 <div align="center">
